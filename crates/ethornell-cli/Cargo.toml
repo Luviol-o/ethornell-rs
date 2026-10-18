@@ -32,3 +32,8 @@ objc2-app-kit = { version = "0.3", default-features = false, features = [
 objc2-foundation = { version = "0.3", default-features = false, features = [
     "std", "NSGeometry", "NSString", "NSURL", "NSUserDefaults",
 ] }
+
+# Probe branch (port regression suite): the decode pass, examples/regress_decode.rs.
+[dev-dependencies]
+kira.workspace = true
+na_mpeg2_decoder = { path = "../na_mpeg2_decoder", default-features = false, features = ["video-only"] }
