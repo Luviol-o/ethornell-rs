@@ -69,6 +69,15 @@ pub(super) struct CpuPresenter {
 }
 
 impl CpuPresenter {
+    /// Probe (port-only): a frame that is not composed still takes its
+    /// schedule (the scene's due check), as a composed one does.
+    pub(super) fn skip_frame(&mut self, api: &mut RuntimeTraceApi) {
+        let plan = self.schedule.plan(api);
+        if plan.present {
+            self.schedule.commit(plan);
+        }
+    }
+
     pub(super) fn frame(
         &mut self,
         api: &mut RuntimeTraceApi,

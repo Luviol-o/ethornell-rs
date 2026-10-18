@@ -1490,6 +1490,9 @@ impl RuntimeTraceApi {
                     .entry(target)
                     .or_default()
                     .push_str(&drawn);
+                if self.native_message_surface_target == Some(target) {
+                    crate::regress_probe::probe_record_line("skip", &drawn);
+                }
             } else {
                 let mut state = self.window_text_state(Some(target));
                 let parsed = parse_and_wrap_styled_message(text, &state);
@@ -1498,6 +1501,9 @@ impl RuntimeTraceApi {
                     .entry(target)
                     .or_default()
                     .push_str(&parsed.text);
+                if self.native_message_surface_target == Some(target) {
+                    crate::regress_probe::probe_record_line("skip", &parsed.text);
+                }
                 let x = state.x;
                 let y = state.y;
                 // The window composes this text into its own
@@ -1621,6 +1627,9 @@ impl RuntimeTraceApi {
         }
         self.native_message_active = true;
         let duration_ms = self.text_runtime.duration_ms();
+        if has_visible_glyph {
+            crate::regress_probe::probe_record_line("typed", &message_text);
+        }
         tracing::info!(target, duration_ms, text = %message_text, "NativeMessage");
         self.trace_graph(format!(
             "native message node #{target} duration={duration_ms}ms {:?}",
